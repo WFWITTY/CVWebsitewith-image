@@ -1,0 +1,24 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model CVWebsite.Models.CVData
+<div class="container">
+    <h1>Education</h1>
+
+    @if (Model?.Education != null)
+    {
+        @foreach (var education in Model.Education)
+        {
+            <div class="education-item">
+                <h3>@education.Degree</h3>
+                <p>@education.Institution</p>
+                <p>@education.GraduationYear</p>
+            </div>
+        }
+    }
+    <a href="@Url.Action("Index")"> Home</a>
+    <a href="@Url.Action("Skills")">Skills</a>
+</div>
+

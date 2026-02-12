@@ -1,0 +1,32 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model CVWebsite.Models.CVData
+<div class="container">
+    <h1>Experience</h1>
+    @if (Model?.Experience != null && Model.Experience.Any())
+    {
+        foreach (var experience in Model.Experience)
+        {
+            
+            <div class="experience-item">
+                <h3>@experience.Role</h3>
+                <p>
+                    <strong>@experience.Company</strong>
+                    (@experience.StartYear - @experience.EndYear)
+                </p>
+                <p>@experience.Description</p>
+            </div>
+        }
+    }
+    else
+    {
+        <p>No experience available</p>
+    }
+	<a href="@Url.Action("Index")"> Home</a>
+    
+    <a href="@Url.Action("Skills")">Next-></a>
+</div>
+

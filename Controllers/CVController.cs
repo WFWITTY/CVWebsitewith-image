@@ -1,17 +1,81 @@
 using System.Diagnostics;
 using CVWebsite.Models;
 using Microsoft.AspNetCore.Mvc;
+using MySql.Data.MySqlClient;
 
 namespace CVWebsite.Controllers
 {
     public class CVController : Controller
     {    
         private string connectionString = "server=localhost;database=cvdatabase;user=root;password=Worldfamous; AllowPublicKeyRetrieval=True;SslMode=Disabled;";
+        private IWebHostEnvironment _webHostEnvironment;
+        public CVController(IWebHostEnvironment webHostEnvironment)
+        {
+            _webHostEnvironment = webHostEnvironment;
+        }
 
         public IActionResult Index()
         { 
             var data = GetCVData();
             return View(data);
+        }
+
+        public IActionResult Gallery()
+        {
+            List<GalleryImage> images = new List<GalleryImage>();
+
+            using (MySqlConnection conn = new MySqlConnection(connectionString))
+            {
+                conn.Open();
+                string sql = "SELECT * FROM GalleryImages ORDER BY UploadDate DESC";
+                using (MySqlCommand cmd = new MySqlCommand(sql, conn))
+                {
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            images.Add(new GalleryImage
+                            {
+                                Id = Convert.ToInt32(reader["Id"]),
+                                FileName = reader["FileName"].ToString(),
+                                UploaderName = reader["UploaderName"].ToString(),
+                                UploadDate = Convert.ToDateTime(reader["UploadDate"])
+                            });
+                        }
+                    }
+                }
+            }
+            return View(images);
+        }
+        [HttpPost]
+        public async Task<IActionResult> UploadToGallery(IFormFile photo, string uploaderName)
+        {
+            if (photo != null && photo.Length > 0)
+            {
+                var folderPath = Path.Combine(_webHostEnvironment.WebRootPath, "images", "gallery");
+                if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
+
+                var fileName = Guid.NewGuid().ToString() + Path.GetExtension(photo.FileName);
+                var filePath = Path.Combine(folderPath, fileName);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await photo.CopyToAsync(stream);
+                }
+
+                using (MySqlConnection conn = new MySqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string sql = "INSERT INTO GalleryImages (FileName, UploaderName) VALUES (@fn, @un)";
+                    using (MySqlCommand cmd = new MySqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@fn", fileName);
+                        cmd.Parameters.AddWithValue("@un", uploaderName ?? "Visitor");
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            return RedirectToAction("Gallery");
         }
 
         public IActionResult Education()

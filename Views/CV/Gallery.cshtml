@@ -1,0 +1,68 @@
+﻿@model List<CVWebsite.Models.GalleryImage>
+
+@{
+    ViewData["Title"] = "Gallery";
+}
+
+<div class="container mt-4">
+    <div class="text-center mb-5">
+        <h1 class="display-4">Witty's Artwork</h1>
+        <p class="lead text-muted">A collection of images shared by our visitors.</p>
+    </div>
+
+    <div class="card shadow-sm mb-5 border-0 bg-light">
+        <div class="card-body p-4">
+            <h5 class="card-title mb-3">Upload a New Photo</h5>
+            <form asp-action="UploadToGallery" method="post" enctype="multipart/form-data">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Your Name</label>
+                        <input type="text" name="uploaderName" class="form-control" placeholder="Enter your name" required />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold">Select Image</label>
+                        <input type="file" name="photo" class="form-control" accept="image/*" required />
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Upload to Gallery</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var img in Model)
+            {
+                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                    <div class="card h-100 shadow-sm hover-shadow">
+                        <img src="@img.ImagePath" class="card-img-top" alt="Uploaded by @img.UploaderName"
+                             style="height: 200px; object-fit: cover;">
+                        <div class="card-body p-2 text-center">
+                            <p class="mb-0 fw-bold text-truncate">@img.UploaderName</p>
+                            <small class="text-muted">@img.UploadDate.ToString("MMM dd, yyyy")</small>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5">
+                <div class="alert alert-info">No images have been uploaded yet. Be the first!</div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .hover-shadow:hover {
+        transform: translateY(-5px);
+        transition: 0.3s ease-in-out;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.12) !important;
+    }
+</style>
+
+
